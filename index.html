@@ -1,0 +1,768 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>🐍 پایتون ۳بعدی — آموزش تعاملی</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#05060f;--panel:rgba(20,25,55,0.55);--panel2:rgba(40,50,100,0.5);--border:rgba(120,150,255,0.25);--text:#e6e9f5;--muted:#9aacd5;--cyan:#5eead4;--purple:#a855f7;--gold:#fbbf24;--green:#4ade80;--red:#ef4444;--blue:#4f46e5}
+body.light{--bg:#f0f4ff;--panel:rgba(255,255,255,0.7);--panel2:rgba(220,230,255,0.8);--border:rgba(80,100,200,0.3);--text:#1a1f3a;--muted:#4a5580}
+body{font-family:'Vazirmatn',Tahoma,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background 0.5s}
+#bg{position:fixed;inset:0;z-index:0}
+.app{position:relative;z-index:1;max-width:1050px;margin:0 auto;padding:15px}
+#loader{position:fixed;inset:0;background:#05060f;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:opacity 0.6s}
+#loader.hide{opacity:0;pointer-events:none}
+.loader-ring{width:80px;height:80px;border:4px solid rgba(120,150,255,0.2);border-top-color:#00d4ff;border-right-color:#a855f7;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{margin-top:20px;color:#5eead4;font-family:monospace;direction:ltr;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:0.3}}
+header{text-align:center;padding:22px 20px;backdrop-filter:blur(12px);background:var(--panel);border:1px solid var(--border);border-radius:20px;margin-bottom:15px;box-shadow:0 0 40px rgba(80,120,255,0.15);position:relative}
+header h1{font-size:1.8rem;background:linear-gradient(90deg,#00d4ff,#a855f7,#ff6b9d);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;font-weight:900}
+header p{color:var(--muted);font-size:0.9rem}
+.topbar{position:absolute;top:12px;left:12px;display:flex;gap:8px}
+.icon-btn{width:38px;height:38px;border-radius:10px;background:var(--panel2);border:1px solid var(--border);color:var(--text);cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.icon-btn:hover{transform:scale(1.1);background:var(--blue)}
+.stats{display:flex;gap:10px;justify-content:center;margin-bottom:15px;flex-wrap:wrap}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:8px 14px;display:flex;align-items:center;gap:8px;font-size:0.9rem;font-weight:bold}
+.stat-xp{color:var(--gold)}.stat-streak{color:#ff6b9d}.stat-level{color:var(--cyan)}.stat-badge{color:var(--green)}
+nav{display:flex;gap:8px;justify-content:center;margin-bottom:15px;flex-wrap:wrap}
+nav button{padding:10px 18px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:12px;cursor:pointer;font-family:inherit;font-size:0.9rem;transition:all 0.3s;backdrop-filter:blur(10px);font-weight:bold}
+nav button:hover{transform:translateY(-2px)}
+nav button.active{background:linear-gradient(135deg,#4f46e5,#06b6d4);box-shadow:0 0 20px rgba(80,180,255,0.5);border-color:#5eead4;color:#fff}
+section{display:none;animation:fade 0.4s ease}
+section.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:22px;backdrop-filter:blur(14px);box-shadow:0 8px 40px rgba(0,0,0,0.4)}
+.lesson-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.lesson-list button{padding:8px 14px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:10px;cursor:pointer;font-family:inherit;font-size:0.85rem;transition:all 0.2s}
+.lesson-list button.active{background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;border-color:#fbbf24;box-shadow:0 0 15px rgba(245,158,11,0.5)}
+.lesson-content h2{color:var(--cyan);margin-bottom:12px;font-weight:900}
+.lesson-content p{line-height:1.9;margin-bottom:10px;color:var(--muted)}
+.lesson-content code{background:rgba(0,0,0,0.4);padding:2px 8px;border-radius:6px;color:var(--gold);font-family:monospace}
+.lesson-content pre{background:#0a0e1f;border:1px solid var(--border);border-radius:12px;padding:14px 14px 14px 14px;overflow-x:auto;direction:ltr;text-align:left;color:#7dd3fc;font-family:monospace;margin:10px 0;line-height:1.6;font-size:0.9rem;position:relative}
+.copy-btn{position:absolute;top:8px;right:8px;background:rgba(120,150,255,0.3);border:1px solid var(--border);color:#fff;border-radius:6px;padding:4px 10px;font-size:0.7rem;cursor:pointer;font-family:inherit}
+.complete-btn{margin-top:15px;padding:12px 24px;background:linear-gradient(135deg,#10b981,#06b6d4);color:#fff;border:none;border-radius:12px;cursor:pointer;font-family:inherit;font-size:1rem;font-weight:bold;box-shadow:0 0 20px rgba(16,185,129,0.4);width:100%}
+.complete-btn:disabled{opacity:0.6;cursor:default;background:var(--panel2);box-shadow:none}
+#pyStatus{font-size:0.85rem;color:var(--gold);margin-bottom:10px}
+.snippets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.snippets button{padding:6px 12px;background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:8px;cursor:pointer;font-family:inherit;font-size:0.8rem}
+.snippets button:hover{background:var(--blue);color:#fff}
+#code{width:100%;min-height:180px;background:#0a0e1f;color:#7dd3fc;border:1px solid var(--border);border-radius:12px;padding:14px;font-family:monospace;font-size:14px;direction:ltr;text-align:left;resize:vertical;line-height:1.5}
+.code-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.code-actions button{flex:1;min-width:100px;padding:10px;border:none;border-radius:10px;cursor:pointer;font-family:inherit;font-weight:bold;font-size:0.9rem;transition:all 0.2s}
+#runBtn{background:linear-gradient(135deg,#10b981,#06b6d4);color:#fff;box-shadow:0 0 20px rgba(16,185,129,0.4)}
+#runBtn:disabled{opacity:0.5;cursor:not-allowed}
+#downloadBtn,#qrcodeBtn{background:var(--panel2);color:var(--text);border:1px solid var(--border)}
+#output{margin-top:12px;background:#000;border:1px solid var(--border);border-radius:12px;padding:14px;min-height:70px;color:#4ade80;font-family:monospace;direction:ltr;text-align:left;white-space:pre-wrap;font-size:0.9rem}
+.quiz-q{margin-bottom:16px;padding:16px;background:var(--panel2);border-radius:14px;border:1px solid var(--border)}
+.quiz-q p{color:var(--text);margin-bottom:10px;font-weight:bold}
+.quiz-q button{display:block;width:100%;margin:6px 0;padding:10px 14px;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:10px;cursor:pointer;font-family:inherit;text-align:right;transition:all 0.2s;font-size:0.9rem}
+.quiz-q button:hover{background:var(--blue);color:#fff}
+.quiz-q button.correct{background:#10b981;color:#fff;border-color:#4ade80}
+.quiz-q button.wrong{background:#ef4444;color:#fff;border-color:#f87171}
+.quiz-q button:disabled{cursor:default}
+#certificateBtn{margin-top:12px;padding:12px 24px;background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;border:none;border-radius:12px;cursor:pointer;font-family:inherit;font-size:1rem;font-weight:bold;width:100%}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(10px)}
+.modal.show{display:flex}
+.modal-content{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:25px;max-width:500px;width:100%;max-height:80vh;overflow-y:auto}
+.modal-content h2{color:var(--cyan);margin-bottom:15px;text-align:center}
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:12px}
+.badge{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;opacity:0.35;transition:all 0.3s}
+.badge.unlocked{opacity:1;background:linear-gradient(135deg,#4f46e5,#06b6d4);border-color:#5eead4;box-shadow:0 0 15px rgba(80,180,255,0.4)}
+.badge-icon{font-size:1.8rem;margin-bottom:6px}
+.badge-name{font-size:0.75rem;color:var(--text);font-weight:bold}
+.close-btn{width:100%;margin-top:15px;padding:12px;background:linear-gradient(135deg,#ef4444,#f59e0b);color:#fff;border:none;border-radius:12px;cursor:pointer;font-family:inherit;font-weight:bold}
+#qrOutput{text-align:center;margin-top:12px}
+#qrOutput canvas,#qrOutput img{background:#fff;padding:10px;border-radius:12px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(100px);background:linear-gradient(135deg,#10b981,#06b6d4);color:#fff;padding:12px 24px;border-radius:12px;font-weight:bold;z-index:2000;transition:transform 0.4s;box-shadow:0 0 30px rgba(16,185,129,0.6);max-width:90vw;text-align:center}
+#toast.show{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div id="loader">
+  <div class="loader-ring"></div>
+  <div class="loader-text">Initializing Python 3D...</div>
+</div>
+<canvas id="bg"></canvas>
+
+<div class="app">
+  <header>
+    <div class="topbar">
+      <button class="icon-btn" id="themeBtn" title="تغییر تم">🌙</button>
+      <button class="icon-btn" id="badgeBtn" title="نشان‌ها">🏆</button>
+      <button class="icon-btn" id="soundBtn" title="صدا">🔊</button>
+    </div>
+    <h1>🐍 پایتون ۳بعدی</h1>
+    <p>دوره تعاملی برنامه‌نویسی پایتون — پایه هشتم</p>
+  </header>
+
+  <div class="stats">
+    <div class="stat stat-level">🎯 سطح: <span id="levelVal">1</span></div>
+    <div class="stat stat-xp">⚡ XP: <span id="xpVal">0</span></div>
+    <div class="stat stat-streak">🔥 استریک: <span id="streakVal">0</span></div>
+    <div class="stat stat-badge">🏆 نشان: <span id="badgeVal">0</span>/9</div>
+  </div>
+
+  <nav>
+    <button class="tab-btn active" data-tab="lessons">📚 درس‌ها</button>
+    <button class="tab-btn" data-tab="playground">🎮 آزمایشگاه</button>
+    <button class="tab-btn" data-tab="quiz">🏆 آزمون</button>
+  </nav>
+
+  <section id="lessons" class="active">
+    <div class="panel">
+      <div class="lesson-list" id="lessonList"></div>
+      <div class="lesson-content" id="lessonContent"></div>
+    </div>
+  </section>
+
+  <section id="playground">
+    <div class="panel">
+      <h2 style="color:var(--cyan);margin-bottom:12px">🎮 آزمایشگاه کد پایتون</h2>
+      <p style="color:var(--muted);margin-bottom:10px;font-size:0.9rem">کدت رو بنویس، فوری <b>واقعاً</b> اجرا می‌شه!</p>
+      <div id="pyStatus">⏳ بارگذاری پایتون...</div>
+      <div class="snippets">
+        <button data-snippet="print('سلام دنیا!')">سلام دنیا</button>
+        <button data-snippet="for i in range(1, 11):&#10;    print(i)">حلقه</button>
+        <button data-snippet="import random&#10;print(random.randint(1, 6))">تاس</button>
+        <button data-snippet="name = 'هشتمی'&#10;print('سلام', name)">متغیر</button>
+        <button data-snippet="def f(x): return x*x&#10;print(f(5))">تابع</button>
+      </div>
+      <textarea id="code" spellcheck="false">print("سلام دنیا! 🐍")
+for i in range(1, 6):
+    print(f"شمارش: {i}")</textarea>
+      <div class="code-actions">
+        <button id="runBtn" disabled>▶ اجرا</button>
+        <button id="downloadBtn">💾 دانلود .py</button>
+        <button id="qrcodeBtn">📱 QR کد</button>
+      </div>
+      <div id="output">(خروجی اینجا)</div>
+      <div id="qrOutput"></div>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <div class="panel">
+      <div id="quizIntro">
+        <h2 style="color:var(--cyan);margin-bottom:12px">🏆 آزمون پایانی — حالت ضدتقلب</h2>
+        <div style="background:var(--panel2);padding:14px;border-radius:12px;margin-bottom:14px">
+          <p style="margin-bottom:8px;color:var(--gold);font-weight:bold">⚠️ قوانین آزمون:</p>
+          <ul style="list-style:none;padding:0;line-height:2;color:var(--muted)">
+            <li>🎲 سؤال‌ها و گزینه‌ها هر بار <b>تصادفی</b> چیده می‌شن</li>
+            <li>⏱ <b>۳۰ ثانیه</b> برای هر سؤال</li>
+            <li>⛔ <b>برگشت به سؤال قبل ممکن نیست</b></li>
+            <li>📱 <b>عوض کردن تب = اخطار</b> (۳ بار = رد)</li>
+            <li>🚫 <b>کپی/راست‌کلیک/خروج از Fullscreen</b> ممنوع</li>
+            <li>🔒 فقط <b>یک بار در روز</b></li>
+          </ul>
+        </div>
+        <button class="complete-btn" id="startQuiz">▶ شروع آزمون</button>
+      </div>
+
+      <div id="quizPlay" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+          <span style="color:var(--cyan);font-weight:bold">سؤال <b id="qNum">1</b> از <b id="qTotal">10</b></span>
+          <span style="color:var(--gold);font-weight:bold">⏱ <b id="qTime">30</b> ثانیه</span>
+          <span style="color:#ef4444;font-weight:bold">⚠️ اخطار: <b id="warnCount">0</b>/3</span>
+        </div>
+        <div style="height:8px;background:var(--panel2);border-radius:10px;overflow:hidden;margin-bottom:14px">
+          <div id="progressBar" style="height:100%;width:0;background:linear-gradient(90deg,#00d4ff,#a855f7);transition:width 0.4s"></div>
+        </div>
+        <div class="quiz-q">
+          <p id="qText"></p>
+          <div id="qOpts"></div>
+        </div>
+      </div>
+
+      <div id="quizDone" style="display:none">
+        <div id="finalScore" style="text-align:center;padding:20px"></div>
+        <button id="certificateBtn" style="display:none">🎓 دریافت گواهی</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="badgeModal">
+  <div class="modal-content">
+    <h2>🏆 نشان‌های تو</h2>
+    <div class="badge-grid" id="badgeGrid"></div>
+    <button class="close-btn" onclick="document.getElementById('badgeModal').classList.remove('show')">بستن</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* =============== STATE =============== */
+const S = {
+  xp: +localStorage.getItem('xp') || 0,
+  streak: +localStorage.getItem('streak') || 0,
+  lastDay: localStorage.getItem('lastDay') || '',
+  lessonsDone: JSON.parse(localStorage.getItem('lessonsDone') || '[]'),
+  badges: JSON.parse(localStorage.getItem('badges') || '[]'),
+  soundOn: localStorage.getItem('soundOn') !== 'false',
+  quizScore: 0,
+  quizDone: false,
+  save() {
+    localStorage.setItem('xp', this.xp);
+    localStorage.setItem('streak', this.streak);
+    localStorage.setItem('lastDay', this.lastDay);
+    localStorage.setItem('lessonsDone', JSON.stringify(this.lessonsDone));
+    localStorage.setItem('badges', JSON.stringify(this.badges));
+    localStorage.setItem('soundOn', this.soundOn);
+  }
+};
+(function checkStreak() {
+  const today = new Date().toDateString();
+  if (S.lastDay !== today) {
+    const yest = new Date(Date.now() - 86400000).toDateString();
+    S.streak = (S.lastDay === yest) ? S.streak + 1 : 1;
+    S.lastDay = today; S.save();
+  }
+})();
+
+/* =============== SOUND =============== */
+let audioCtx;
+function beep(freq = 800, dur = 100, type = 'sine') {
+  if (!S.soundOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur/1000);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur/1000);
+  } catch(e) {}
+}
+const sfx = {
+  click: () => beep(600, 60, 'sine'),
+  correct: () => { beep(880, 80); setTimeout(()=>beep(1320, 120), 80); },
+  wrong: () => beep(200, 200, 'sawtooth'),
+  levelup: () => { [660, 880, 1320].forEach((f,i) => setTimeout(()=>beep(f, 120), i*100)); },
+  badge: () => { [523, 659, 784, 1046].forEach((f,i) => setTimeout(()=>beep(f, 150), i*80)); }
+};
+
+/* =============== TOAST =============== */
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+/* =============== XP / LEVEL =============== */
+function addXP(n) {
+  const oldLevel = Math.floor(S.xp / 50) + 1;
+  S.xp += n;
+  const newLevel = Math.floor(S.xp / 50) + 1;
+  S.save();
+  updateStats();
+  if (newLevel > oldLevel) {
+    sfx.levelup();
+    confetti({ particleCount: 150, spread: 90, origin: { y: 0.6 } });
+    toast(`🎉 سطح ${newLevel}!`);
+  }
+}
+function updateStats() {
+  document.getElementById('xpVal').textContent = S.xp;
+  document.getElementById('levelVal').textContent = Math.floor(S.xp / 50) + 1;
+  document.getElementById('streakVal').textContent = S.streak;
+  document.getElementById('badgeVal').textContent = S.badges.length;
+}
+
+/* =============== BADGES =============== */
+const BADGES = [
+  { id: 'first', icon: '🌱', name: 'شروع', check: () => S.lessonsDone.length >= 1 },
+  { id: 'half', icon: '🌿', name: 'نیمه راه', check: () => S.lessonsDone.length >= 4 },
+  { id: 'master', icon: '🌳', name: 'استاد دروس', check: () => S.lessonsDone.length >= 8 },
+  { id: 'coder', icon: '💻', name: 'اولین کد', check: () => S.xp >= 10 },
+  { id: 'coder50', icon: '👨‍💻', name: 'کدنویس', check: () => S.xp >= 100 },
+  { id: 'quiz', icon: '🎯', name: 'آزمون‌زن', check: () => S.quizDone },
+  { id: 'perfect', icon: '🌟', name: 'کامل', check: () => S.quizScore >= 10 },
+  { id: 'streak3', icon: '🔥', name: 'استریک ۳ روزه', check: () => S.streak >= 3 },
+  { id: 'level5', icon: '🚀', name: 'سطح ۵', check: () => Math.floor(S.xp/50)+1 >= 5 }
+];
+function checkBadges() {
+  BADGES.forEach(b => {
+    if (!S.badges.includes(b.id) && b.check()) {
+      S.badges.push(b.id); S.save(); sfx.badge();
+      confetti({ particleCount: 80, spread: 70 });
+      toast(`🏆 نشان جدید: ${b.name}`);
+    }
+  });
+  updateStats(); renderBadges();
+}
+function renderBadges() {
+  const grid = document.getElementById('badgeGrid');
+  grid.innerHTML = '';
+  BADGES.forEach(b => {
+    const unlocked = S.badges.includes(b.id);
+    const div = document.createElement('div');
+    div.className = 'badge' + (unlocked ? ' unlocked' : '');
+    div.innerHTML = `<div class="badge-icon">${b.icon}</div><div class="badge-name">${b.name}</div>`;
+    grid.appendChild(div);
+  });
+}
+
+/* =============== THREE.JS 3D BG =============== */
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg'), antialias: true, alpha: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+camera.position.z = 30;
+const objects = [];
+const colors = [0x00d4ff, 0xa855f7, 0xff6b9d, 0x5eead4];
+for (let i = 0; i < 18; i++) {
+  const geo = Math.random() > 0.5 ? new THREE.BoxGeometry(2, 2, 2) : new THREE.IcosahedronGeometry(1.5, 0);
+  const mat = new THREE.MeshBasicMaterial({ color: colors[i%4], wireframe: true, transparent: true, opacity: 0.35 });
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set((Math.random()-0.5)*60, (Math.random()-0.5)*40, (Math.random()-0.5)*30);
+  m.userData = { sx: (Math.random()-0.5)*0.01, sy: (Math.random()-0.5)*0.01 };
+  scene.add(m); objects.push(m);
+}
+function animate() {
+  requestAnimationFrame(animate);
+  objects.forEach(o => { o.rotation.x += o.userData.sx; o.rotation.y += o.userData.sy; });
+  renderer.render(scene, camera);
+}
+animate();
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+/* =============== TABS =============== */
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.onclick = () => {
+    sfx.click();
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+  };
+});
+
+/* =============== LESSONS =============== */
+const lessons = [
+  { title: "۱. پایتون چیست؟", content: `
+    <h2>🐍 پایتون چیه؟</h2>
+    <p>پایتون یک <b>زبان برنامه‌نویسی</b> است؛ یعنی زبانی که با آن به کامپیوتر می‌گوییم چه کاری انجام دهد.</p>
+    <p>چرا پایتون؟ چون <b>ساده</b>، <b>رایگان</b> و برای ساخت هوش مصنوعی، ربات، سایت و بازی استفاده می‌شود.</p>
+    <pre>print("سلام دنیا!")</pre>
+    <p>کلمه <code>print</code> یعنی «چاپ کن». داخل پرانتز هر چی بنویسی، روی صفحه نمایش داده می‌شود.</p>
+  `},
+  { title: "۲. متغیرها", content: `
+    <h2>📦 متغیر = جعبه‌ای برای نگهداری داده</h2>
+    <pre>name = "علی"
+age = 14
+print("اسم:", name)</pre>
+    <p>انواع داده:</p>
+    <p>🔢 <b>عدد:</b> <code>age = 14</code></p>
+    <p>💬 <b>متن:</b> <code>name = "علی"</code></p>
+    <p>✅ <b>بولین:</b> <code>is_student = True</code></p>
+    <p>⚠️ متن باید داخل <b>گیومه</b> باشد.</p>
+  `},
+  { title: "۳. ورودی و محاسبه", content: `
+    <h2>🧮 ورودی گرفتن از کاربر</h2>
+    <pre>name = input("اسمت؟ ")
+print("سلام", name)</pre>
+    <p><b>مهم:</b> خروجی <code>input</code> همیشه <b>متن</b> است. برای محاسبه:</p>
+    <pre>a = int(input("عدد اول: "))
+b = int(input("عدد دوم: "))
+print("جمع:", a + b)</pre>
+    <p>عملگرها: <code>+ - * / ** %</code></p>
+    <p>💡 نکته: <code>input()</code> توی Pydroid کار می‌کند، ولی توی مرورگر جواب نمی‌ده.</p>
+  `},
+  { title: "۴. شرط‌ها", content: `
+    <h2>🤔 تصمیم‌گیری با if</h2>
+    <pre>score = 19
+if score >= 18:
+    print("پشم‌ریزون! قبول شدی 🎉")
+elif score >= 10:
+    print("قبول شدی")
+else:
+    print("باید تلاش کنی")</pre>
+    <p>🔑 بعد از <code>if</code> حتماً <b>چهار فاصله</b> بگذار!</p>
+    <p>مقایسه: <code>== != > < >= <=</code></p>
+  `},
+  { title: "۵. حلقه‌ها", content: `
+    <h2>🔁 تکرار کارها</h2>
+    <pre>for i in range(1, 6):
+    print("شمارش:", i)</pre>
+    <p><code>range(1, 6)</code> یعنی ۱ تا ۵.</p>
+    <pre>n = 3
+while n > 0:
+    print(n)
+    n = n - 1
+print("پرتاب! 🚀")</pre>
+  `},
+  { title: "۶. توابع", content: `
+    <h2>🎁 تابع = دستوری که خودت می‌سازی</h2>
+    <pre>def greet(name):
+    return "سلام " + name + "! 👋"
+print(greet("دبیر"))</pre>
+    <p>با <code>def</code> تابع می‌سازی، با <code>return</code> نتیجه را برمی‌گردانی.</p>
+    <pre>def square(x):
+    return x * x
+print(square(4))  # 16</pre>
+  `},
+  { title: "۷. لیست‌ها", content: `
+    <h2>📋 لیست = چند مقدار در یک متغیر</h2>
+    <pre>scores = [20, 18, 15, 17, 19]
+print(scores[0])   # 20
+print(len(scores)) # 5</pre>
+    <p>⚠️ شمارش از <b>صفر</b> شروع می‌شود!</p>
+    <pre>for s in scores:
+    print("نمره:", s)
+scores.append(20)</pre>
+  `},
+  { title: "۸. کتابخانه random", content: `
+    <h2>🎲 کتابخانه = ابزار آماده</h2>
+    <pre>import random
+print(random.randint(1, 6))
+options = ["پایتون", "ترمکس", "گیت‌هاب"]
+print(random.choice(options))</pre>
+    <p>حالا می‌توانی قرعه‌کشی یا بازی تاس بسازی! 🎁</p>
+  `}
+];
+const lessonList = document.getElementById('lessonList');
+const lessonContent = document.getElementById('lessonContent');
+lessons.forEach((les, i) => {
+  const btn = document.createElement('button');
+  btn.textContent = les.title;
+  btn.onclick = () => showLesson(i);
+  lessonList.appendChild(btn);
+});
+function showLesson(i) {
+  sfx.click();
+  document.querySelectorAll('.lesson-list button').forEach((b, j) => b.classList.toggle('active', j === i));
+  lessonContent.innerHTML = lessons[i].content + `
+    <button class="complete-btn" id="completeBtn" ${S.lessonsDone.includes(i) ? 'disabled' : ''}>
+      ${S.lessonsDone.includes(i) ? '✅ خوانده شده' : '✓ این درس را خواندم (+5 XP)'}
+    </button>`;
+  lessonContent.querySelectorAll('pre').forEach(pre => {
+    const btn = document.createElement('button');
+    btn.className = 'copy-btn';
+    btn.textContent = '📋 کپی';
+    btn.onclick = () => {
+      const clone = pre.cloneNode(true);
+      const cbtn = clone.querySelector('.copy-btn');
+      if (cbtn) cbtn.remove();
+      const text = clone.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => toast('کپی شد!')).catch(() => toast('کپی نشد!'));
+      } else {
+        toast('مرورگر از کپی پشتیبانی نمی‌کند');
+      }
+    };
+    pre.appendChild(btn);
+  });
+  const cb = document.getElementById('completeBtn');
+  if (cb && !cb.disabled) {
+    cb.onclick = () => {
+      S.lessonsDone.push(i); S.save();
+      sfx.correct(); addXP(5);
+      confetti({ particleCount: 40, spread: 60 });
+      cb.disabled = true;
+      cb.textContent = '✅ خوانده شده';
+      checkBadges();
+    };
+  }
+}
+showLesson(0);
+
+/* =============== PYODIDE =============== */
+let pyodide = null;
+const runBtn = document.getElementById('runBtn');
+const output = document.getElementById('output');
+const pyStatus = document.getElementById('pyStatus');
+async function initPy() {
+  try {
+    pyodide = await loadPyodide();
+    pyodide.setStdout({ batched: (s) => { output.textContent += s + '\n'; } });
+    pyodide.setStderr({ batched: (s) => { output.textContent += '❌ ' + s + '\n'; } });
+    pyStatus.textContent = '✅ پایتون آماده است!';
+    pyStatus.style.color = '#4ade80';
+    runBtn.disabled = false;
+  } catch (e) { pyStatus.textContent = '⚠️ خطا: ' + e.message; }
+}
+initPy();
+
+runBtn.onclick = async () => {
+  if (!pyodide) return;
+  sfx.click();
+  output.textContent = '';
+  const code = document.getElementById('code').value;
+  try {
+    await pyodide.runPythonAsync(code);
+    if (!output.textContent) output.textContent = '(بدون خروجی)';
+    addXP(2);
+    checkBadges();
+  } catch (e) { output.textContent += '❌ خطا: ' + e.message; }
+};
+
+document.querySelectorAll('[data-snippet]').forEach(b => {
+  b.onclick = () => {
+    document.getElementById('code').value = b.dataset.snippet;
+    sfx.click();
+  };
+});
+
+document.getElementById('downloadBtn').onclick = () => {
+  const code = document.getElementById('code').value;
+  const blob = new Blob([code], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'my_code.py';
+  a.click();
+  toast('دانلود شد!');
+};
+
+document.getElementById('qrcodeBtn').onclick = () => {
+  const url = location.href.split('#')[0];
+  document.getElementById('qrOutput').innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}" alt="QR">`;
+  toast('QR کد ساخته شد!');
+};
+
+/* =============== ANTI-CHEAT QUIZ =============== */
+const CHEAT = {
+  pool: [
+    { q: "کدام دستور برای چاپ متن است؟", opts: ["echo", "print", "show", "write"], ans: 1 },
+    { q: "خروجی input() همیشه چه نوعی است؟", opts: ["عدد", "متن", "بولین", "لیست"], ans: 1 },
+    { q: "کدام نماد برای «توان» است؟", opts: ["^", "**", "%%", "//"], ans: 1 },
+    { q: "بعد از if چه چیزی لازم است؟", opts: ["پرانتز", "گیومه", "تو رفتگی", "نقطه‌ویرگول"], ans: 2 },
+    { q: "range(1, 5) چند بار تکرار می‌شود؟", opts: ["5", "4", "3", "1"], ans: 1 },
+    { q: "برای ساخت تابع از چه استفاده می‌شود؟", opts: ["function", "def", "func", "make"], ans: 1 },
+    { q: "خروجی [10, 20, 30][0] چیست؟", opts: ["10", "20", "30", "خطا"], ans: 0 },
+    { q: "برای انتخاب تصادفی از کدام استفاده می‌کنیم؟", opts: ["random.pick()", "random.choice()", "random.select()", "random.list()"], ans: 1 },
+    { q: "اضافه کردن به لیست؟", opts: ["add()", "push()", "append()", "insert()"], ans: 2 },
+    { q: "n = n - 1 چه می‌کند؟", opts: ["اضافه", "کم", "صفر", "خطا"], ans: 1 },
+    { q: "خروجی len([1,2,3,4]) چیست؟", opts: ["3", "4", "5", "خطا"], ans: 1 },
+    { q: "کدام یک عدد است؟", opts: ["\"42\"", "42", "True", "[42]"], ans: 1 },
+    { q: "اگر x=5 باشد x**2 چند است؟", opts: ["10", "25", "7", "52"], ans: 1 },
+    { q: "نام متغیر معتبر کدام است؟", opts: ["1var", "my-var", "_myVar", "my var"], ans: 2 },
+    { q: "کامنت در پایتون با چه نمادی است؟", opts: ["//", "/*", "#", "--"], ans: 2 }
+  ],
+  count: 10,
+  timePerQ: 30,
+  maxWarnings: 3,
+  lockHours: 24
+};
+const qs = { list: [], current: 0, score: 0, warnings: 0, timer: null, timeLeft: 0, started: false, finished: false, answered: false };
+
+function shuffle(a) {
+  const arr = [...a];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function lockCheck() {
+  const until = +localStorage.getItem('quizLockedUntil') || 0;
+  if (Date.now() < until) {
+    const h = Math.ceil((until - Date.now()) / 3600000);
+    return `⛔ آزمون قفل است — ${h} ساعت دیگر باز می‌شود`;
+  }
+  return null;
+}
+function lockQuiz(hours = CHEAT.lockHours) {
+  localStorage.setItem('quizLockedUntil', Date.now() + hours * 3600000);
+}
+function buildQuiz() {
+  qs.list = shuffle(CHEAT.pool).slice(0, CHEAT.count).map(q => ({
+    q: q.q,
+    opts: shuffle(q.opts.map((text, i) => ({ text, correct: i === q.ans })))
+  }));
+}
+function warn(msg) {
+  if (!qs.started || qs.finished) return;
+  qs.warnings++;
+  document.getElementById('warnCount').textContent = qs.warnings;
+  toast(`${msg} (${qs.warnings}/${CHEAT.maxWarnings})`);
+  sfx.wrong();
+  if (qs.warnings >= CHEAT.maxWarnings) {
+    finishQuiz('⛔ تقلب! آزمون لغو شد و ۲۴ ساعت قفل شد');
+    lockQuiz(24);
+  }
+}
+function installAntiCheat() {
+  const inQuiz = () => qs.started && !qs.finished;
+  ['copy','cut','paste'].forEach(ev =>
+    document.addEventListener(ev, e => { if (inQuiz()) { e.preventDefault(); warn('⚠️ کپی/پیست ممنوع!'); } }, true)
+  );
+  document.addEventListener('contextmenu', e => { if (inQuiz()) e.preventDefault(); }, true);
+  document.addEventListener('selectstart', e => {
+    if (inQuiz() && e.target && e.target.closest && e.target.closest('#quiz')) e.preventDefault();
+  }, true);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && inQuiz()) warn('⚠️ تب عوض شد!');
+  });
+  window.addEventListener('popstate', () => {
+    if (inQuiz()) { history.pushState(null, '', location.href); warn('⚠️ دکمه برگشت ممنوع!'); }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && inQuiz()) warn('⚠️ از تمام‌صفحه خارج شدی!');
+  });
+}
+function startTimer() {
+  qs.timeLeft = CHEAT.timePerQ;
+  document.getElementById('qTime').textContent = qs.timeLeft;
+  clearInterval(qs.timer);
+  qs.timer = setInterval(() => {
+    qs.timeLeft--;
+    document.getElementById('qTime').textContent = qs.timeLeft;
+    if (qs.timeLeft <= 5 && qs.timeLeft > 0) beep(400, 50);
+    if (qs.timeLeft <= 0) { clearInterval(qs.timer); qs.timer = null; answer(null); }
+  }, 1000);
+}
+function showQuestion() {
+  qs.answered = false;
+  const q = qs.list[qs.current];
+  document.getElementById('qNum').textContent = qs.current + 1;
+  document.getElementById('qTotal').textContent = qs.list.length;
+  document.getElementById('progressBar').style.width = `${(qs.current / qs.list.length) * 100}%`;
+  document.getElementById('qText').textContent = q.q;
+  const box = document.getElementById('qOpts');
+  box.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.textContent = opt.text;
+    btn.onclick = () => answer(i);
+    box.appendChild(btn);
+  });
+  startTimer();
+}
+function answer(idx) {
+  if (qs.answered) return;
+  qs.answered = true;
+  if (qs.timer) { clearInterval(qs.timer); qs.timer = null; }
+  const q = qs.list[qs.current];
+  const ci = q.opts.findIndex(o => o.correct);
+  const btns = document.querySelectorAll('#qOpts button');
+  btns.forEach(b => b.disabled = true);
+  if (idx === null) { btns[ci].classList.add('correct'); toast('⏱ زمان تمام شد!'); sfx.wrong(); }
+  else if (idx === ci) { btns[idx].classList.add('correct'); qs.score++; sfx.correct(); addXP(3); }
+  else { btns[idx].classList.add('wrong'); btns[ci].classList.add('correct'); sfx.wrong(); }
+  setTimeout(() => {
+    qs.current++;
+    if (qs.current >= qs.list.length) finishQuiz();
+    else showQuestion();
+  }, 1400);
+}
+function finishQuiz(reason = null) {
+  qs.finished = true; qs.started = false;
+  if (qs.timer) { clearInterval(qs.timer); qs.timer = null; }
+  document.getElementById('quizPlay').style.display = 'none';
+  document.getElementById('quizDone').style.display = 'block';
+  S.quizScore = qs.score; S.quizDone = true; S.save();
+  const el = document.getElementById('finalScore');
+  if (reason) el.innerHTML = `<div style="color:#ef4444;font-size:1.2rem;font-weight:bold">${reason}</div>`;
+  else {
+    el.innerHTML = `<div style="color:#fbbf24;font-size:1.4rem;font-weight:bold">امتیاز: ${qs.score} از ${qs.list.length}</div>`;
+    if (qs.score >= 6) {
+      confetti({ particleCount: 200, spread: 90, origin: { y: 0.5 } });
+      document.getElementById('certificateBtn').style.display = 'block';
+    }
+    lockQuiz();
+  }
+  checkBadges();
+}
+function startQuiz() {
+  const lockMsg = lockCheck();
+  if (lockMsg) { toast(lockMsg); return; }
+  buildQuiz();
+  qs.current = 0; qs.score = 0; qs.warnings = 0;
+  qs.started = true; qs.finished = false;
+  qs.answered = false;
+  try { history.pushState(null, '', location.href); } catch(e) {}
+  try {
+    if (document.documentElement.requestFullscreen) {
+      const p = document.documentElement.requestFullscreen();
+      if (p && p.catch) p.catch(() => {});
+    }
+  } catch(e) {}
+  document.getElementById('quizIntro').style.display = 'none';
+  document.getElementById('quizPlay').style.display = 'block';
+  document.getElementById('warnCount').textContent = '0';
+  showQuestion();
+}
+document.getElementById('startQuiz').onclick = startQuiz;
+installAntiCheat();
+(function() {
+  const lockMsg = lockCheck();
+  if (lockMsg) {
+    const b = document.getElementById('startQuiz');
+    if (b) { b.disabled = true; b.textContent = lockMsg; b.style.background = '#555'; }
+  }
+})();
+
+/* =============== CERTIFICATE =============== */
+document.getElementById('certificateBtn').onclick = () => {
+  const canvas = document.createElement('canvas');
+  canvas.width = 800; canvas.height = 500;
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 800, 500);
+  grad.addColorStop(0, '#4f46e5'); grad.addColorStop(1, '#06b6d4');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, 800, 500);
+  ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 8;
+  ctx.strokeRect(20, 20, 760, 460);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+  ctx.font = 'bold 44px Vazirmatn';
+  ctx.fillText('🎓 گواهی پایان دوره 🎓', 400, 100);
+  ctx.font = 'bold 28px Vazirmatn';
+  ctx.fillText('پایتون ۳بعدی — پایه هشتم', 400, 170);
+  ctx.font = 'bold 36px Vazirmatn';
+  ctx.fillStyle = '#fbbf24';
+  ctx.fillText(`امتیاز نهایی: ${S.quizScore} از 10`, 400, 250);
+  ctx.fillStyle = '#fff';
+  ctx.font = '24px Vazirmatn';
+  ctx.fillText(`سطح: ${Math.floor(S.xp/50)+1} | XP: ${S.xp}`, 400, 310);
+  ctx.fillText(`تاریخ: ${new Date().toLocaleDateString('fa-IR')}`, 400, 360);
+  canvas.toBlob(blob => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'certificate.png';
+    a.click();
+  });
+  sfx.badge();
+  toast('🎓 گواهی دانلود شد!');
+};
+
+/* =============== THEME / BADGE / SOUND =============== */
+document.getElementById('themeBtn').onclick = () => {
+  document.body.classList.toggle('light');
+  document.getElementById('themeBtn').textContent = document.body.classList.contains('light') ? '☀️' : '🌙';
+  sfx.click();
+};
+document.getElementById('badgeBtn').onclick = () => {
+  renderBadges();
+  document.getElementById('badgeModal').classList.add('show');
+  sfx.click();
+};
+document.getElementById('soundBtn').onclick = () => {
+  S.soundOn = !S.soundOn; S.save();
+  document.getElementById('soundBtn').textContent = S.soundOn ? '🔊' : '🔇';
+  if (S.soundOn) sfx.click();
+};
+
+/* =============== INIT =============== */
+setTimeout(() => document.getElementById('loader').classList.add('hide'), 1800);
+updateStats();
+checkBadges();
+document.getElementById('soundBtn').textContent = S.soundOn ? '🔊' : '🔇';
+</script>
+</body>
+</html>
